@@ -13,97 +13,215 @@ class ReportsFrame(ctk.CTkFrame):
         self.user = user
         self.db = Database()
 
-        self.role = str(
-            user[4]
-        ).lower()
-
+        self.role = str(user[4]).lower()
         self.campus_id = user[5]
 
-        # ==============================
-        # TITLE
-        # ==============================
+        # =========================================================
+        # MAIN CONTAINER
+        # =========================================================
 
-        ctk.CTkLabel(
+        self.main = ctk.CTkFrame(
             self,
-            text="Reports & Management Information",
-            font=("Arial", 28, "bold")
-        ).pack(
-            pady=(20, 5)
+            fg_color="transparent"
         )
 
-        # ==============================
-        # DESCRIPTION
-        # ==============================
+        self.main.pack(
+            fill="both",
+            expand=True,
+            padx=25,
+            pady=20
+        )
 
-        ctk.CTkLabel(
-            self,
-            text=(
-                "Monitor bookings, resource usage and "
-                "campus performance."
-            ),
-            font=("Arial", 14)
-        ).pack(
+        # =========================================================
+        # HEADER
+        # =========================================================
+
+        header = ctk.CTkFrame(
+            self.main,
+            fg_color="transparent"
+        )
+
+        header.pack(
+            fill="x",
             pady=(0, 15)
         )
 
-        # ==============================
+        title_frame = ctk.CTkFrame(
+            header,
+            fg_color="transparent"
+        )
+
+        title_frame.pack(
+            side="left"
+        )
+
+        ctk.CTkLabel(
+            title_frame,
+            text="Reports",
+            font=("Arial", 30, "bold")
+        ).pack(
+            anchor="w"
+        )
+
+        ctk.CTkLabel(
+            title_frame,
+            text=(
+                "Monitor bookings, resources and campus "
+                "performance."
+            ),
+            font=("Arial", 13)
+        ).pack(
+            anchor="w",
+            pady=(3, 0)
+        )
+
+        # Refresh button
+
+        ctk.CTkButton(
+            header,
+            text="↻  Refresh Reports",
+            width=150,
+            height=38,
+            corner_radius=8,
+            command=self.load_reports
+        ).pack(
+            side="right",
+            pady=5
+        )
+
+        # =========================================================
         # SUMMARY CARDS
-        # ==============================
+        # =========================================================
 
-        self.cards = ctk.CTkFrame(self)
+        cards_frame = ctk.CTkFrame(
+            self.main,
+            fg_color="transparent"
+        )
 
-        self.cards.pack(
+        cards_frame.pack(
             fill="x",
-            padx=25,
-            pady=10
+            pady=(0, 20)
+        )
+
+        cards_frame.grid_columnconfigure(
+            0,
+            weight=1
+        )
+
+        cards_frame.grid_columnconfigure(
+            1,
+            weight=1
+        )
+
+        cards_frame.grid_columnconfigure(
+            2,
+            weight=1
+        )
+
+        cards_frame.grid_columnconfigure(
+            3,
+            weight=1
         )
 
         self.total_bookings_label = self.create_card(
-            self.cards,
-            "Total Bookings",
-            "0"
+            cards_frame,
+            "TOTAL BOOKINGS",
+            "0",
+            0
         )
 
         self.total_resources_label = self.create_card(
-            self.cards,
-            "Resources",
-            "0"
+            cards_frame,
+            "TOTAL RESOURCES",
+            "0",
+            1
         )
 
         self.available_label = self.create_card(
-            self.cards,
-            "Available",
-            "0"
+            cards_frame,
+            "AVAILABLE",
+            "0",
+            2
         )
 
         self.avg_duration_label = self.create_card(
-            self.cards,
-            "Avg Duration",
-            "0 hrs"
+            cards_frame,
+            "AVG. DURATION",
+            "0 hrs",
+            3
         )
 
-        # ==============================
-        # REFRESH
-        # ==============================
+        # =========================================================
+        # REPORT SECTION
+        # =========================================================
 
-        ctk.CTkButton(
-            self,
-            text="Refresh Reports",
-            command=self.load_reports
-        ).pack(
-            pady=10
+        report_container = ctk.CTkFrame(
+            self.main,
+            corner_radius=12
         )
 
-        # ==============================
-        # CAMPUS TABLE
-        # ==============================
+        report_container.pack(
+            fill="both",
+            expand=True
+        )
+
+        # =========================================================
+        # SECTION HEADER
+        # =========================================================
+
+        section_header = ctk.CTkFrame(
+            report_container,
+            fg_color="transparent"
+        )
+
+        section_header.pack(
+            fill="x",
+            padx=20,
+            pady=(18, 10)
+        )
 
         ctk.CTkLabel(
-            self,
+            section_header,
             text="Campus Usage Report",
             font=("Arial", 20, "bold")
         ).pack(
-            pady=(10, 5)
+            side="left"
+        )
+
+        if self.role == "campus administrator":
+
+            ctk.CTkLabel(
+                section_header,
+                text="Your Campus",
+                font=("Arial", 12)
+            ).pack(
+                side="right"
+            )
+
+        else:
+
+            ctk.CTkLabel(
+                section_header,
+                text="All Campuses",
+                font=("Arial", 12)
+            ).pack(
+                side="right"
+            )
+
+        # =========================================================
+        # TABLE FRAME
+        # =========================================================
+
+        table_frame = ctk.CTkFrame(
+            report_container,
+            fg_color="transparent"
+        )
+
+        table_frame.pack(
+            fill="both",
+            expand=True,
+            padx=20,
+            pady=(0, 20)
         )
 
         columns = (
@@ -116,11 +234,20 @@ class ReportsFrame(ctk.CTkFrame):
         )
 
         self.table = ttk.Treeview(
-            self,
+            table_frame,
             columns=columns,
             show="headings",
-            height=12
+            height=14
         )
+
+        widths = {
+            "Campus": 220,
+            "Bookings": 120,
+            "Resources": 120,
+            "Available": 120,
+            "Approved": 120,
+            "Pending": 120
+        }
 
         for column in columns:
 
@@ -131,74 +258,120 @@ class ReportsFrame(ctk.CTkFrame):
 
             self.table.column(
                 column,
-                width=130,
+                width=widths[column],
                 anchor="center"
             )
 
-        self.table.pack(
-            fill="both",
-            expand=True,
-            padx=25,
-            pady=15
+        # =========================================================
+        # SCROLLBAR
+        # =========================================================
+
+        scrollbar = ttk.Scrollbar(
+            table_frame,
+            orient="vertical",
+            command=self.table.yview
         )
+
+        self.table.configure(
+            yscrollcommand=scrollbar.set
+        )
+
+        self.table.pack(
+            side="left",
+            fill="both",
+            expand=True
+        )
+
+        scrollbar.pack(
+            side="right",
+            fill="y"
+        )
+
+        # =========================================================
+        # TABLE DOUBLE CLICK
+        # =========================================================
+
+        self.table.bind(
+            "<Double-1>",
+            self.on_row_double_click
+        )
+
+        # =========================================================
+        # LOAD DATA
+        # =========================================================
 
         self.load_reports()
 
-    # ==============================
-    # CARD
-    # ==============================
+    # =========================================================
+    # SUMMARY CARD
+    # =========================================================
 
     def create_card(
-            self,
-            parent,
-            title,
-            value
+        self,
+        parent,
+        title,
+        value,
+        column
     ):
 
         card = ctk.CTkFrame(
             parent,
-            width=180,
-            height=100
+            corner_radius=12,
+            height=105
         )
 
-        card.pack(
-            side="left",
-            padx=10,
-            pady=10
+        card.grid(
+            row=0,
+            column=column,
+            sticky="nsew",
+            padx=6
         )
 
-        card.pack_propagate(False)
+        card.grid_propagate(False)
+
+        # Small title
 
         ctk.CTkLabel(
             card,
             text=title,
-            font=("Arial", 14)
+            font=("Arial", 11, "bold")
         ).pack(
-            pady=(15, 5)
+            anchor="w",
+            padx=18,
+            pady=(16, 2)
         )
+
+        # Main number
 
         label = ctk.CTkLabel(
             card,
             text=value,
-            font=("Arial", 25, "bold")
+            font=("Arial", 26, "bold")
         )
 
-        label.pack()
+        label.pack(
+            anchor="w",
+            padx=18
+        )
 
         return label
 
-    # ==============================
+    # =========================================================
     # LOAD REPORTS
-    # ==============================
+    # =========================================================
 
     def load_reports(self):
+
+        # ---------------------------------------------------------
+        # CLEAR TABLE
+        # ---------------------------------------------------------
 
         for item in self.table.get_children():
             self.table.delete(item)
 
-        # ==============================
-        # CAMPUS ADMIN
-        # ==============================
+        # =========================================================
+        # CAMPUS FILTER
+        # =========================================================
 
         if self.role == "campus administrator":
 
@@ -210,81 +383,158 @@ class ReportsFrame(ctk.CTkFrame):
                 self.campus_id,
             )
 
-        # ==============================
-        # SYSTEM OPERATOR
-        # ==============================
-
         else:
 
             campus_filter = ""
-
             params = ()
 
-        # ==============================
-        # SUMMARY
-        # ==============================
+        # =========================================================
+        # TOTAL BOOKINGS
+        # =========================================================
 
-        total_bookings = self.db.fetchone(f"""
+        total_bookings = self.db.fetchone(
+            f"""
             SELECT COUNT(*)
+
             FROM bookings b
+
             JOIN resources r
                 ON b.resource_id = r.id
+
             JOIN campuses c
                 ON r.campus_id = c.id
+
             {campus_filter}
-        """, params)[0]
+            """,
+            params
+        )[0]
 
-        total_resources = self.db.fetchone(f"""
+        # =========================================================
+        # TOTAL RESOURCES
+        # =========================================================
+
+        total_resources = self.db.fetchone(
+            f"""
             SELECT COUNT(*)
+
             FROM resources r
+
             JOIN campuses c
                 ON r.campus_id = c.id
+
             {campus_filter}
-        """, params)[0]
+            """,
+            params
+        )[0]
 
-        available = self.db.fetchone(f"""
-            SELECT COUNT(*)
-            FROM resources r
-            JOIN campuses c
-                ON r.campus_id = c.id
-            WHERE r.status='Available'
-            {"AND c.id=?" if self.role == "campus administrator" else ""}
-        """, (
-            self.campus_id,
-        ) if self.role == "campus administrator" else ())[0]
-
-        # ==============================
-        # AVERAGE DURATION
-        # ==============================
-
-        duration_where = ""
+        # =========================================================
+        # AVAILABLE RESOURCES
+        # =========================================================
 
         if self.role == "campus administrator":
 
-            duration_where = """
+            available_params = (
+                self.campus_id,
+            )
+
+            available_query = """
+                SELECT COUNT(*)
+
+                FROM resources r
+
+                JOIN campuses c
+                    ON r.campus_id = c.id
+
+                WHERE
+                    r.status='Available'
+                    AND c.id=?
+            """
+
+        else:
+
+            available_params = ()
+
+            available_query = """
+                SELECT COUNT(*)
+
+                FROM resources r
+
+                WHERE r.status='Available'
+            """
+
+        available = self.db.fetchone(
+            available_query,
+            available_params
+        )[0]
+
+        # =========================================================
+        # AVERAGE BOOKING DURATION
+        # =========================================================
+
+        if self.role == "campus administrator":
+
+            duration_params = (
+                self.campus_id,
+            )
+
+            duration_filter = """
                 AND r.campus_id=?
             """
 
-        avg_duration = self.db.fetchone(f"""
+        else:
+
+            duration_params = ()
+
+            duration_filter = ""
+
+        avg_duration = self.db.fetchone(
+            f"""
             SELECT AVG(
+
                 (
-                    CAST(substr(b.end_time, 1, 2) AS INTEGER) * 60
-                    + CAST(substr(b.end_time, 4, 2) AS INTEGER)
+                    CAST(
+                        substr(b.end_time, 1, 2)
+                        AS INTEGER
+                    ) * 60
+
+                    +
+
+                    CAST(
+                        substr(b.end_time, 4, 2)
+                        AS INTEGER
+                    )
                 )
+
                 -
+
                 (
-                    CAST(substr(b.start_time, 1, 2) AS INTEGER) * 60
-                    + CAST(substr(b.start_time, 4, 2) AS INTEGER)
+                    CAST(
+                        substr(b.start_time, 1, 2)
+                        AS INTEGER
+                    ) * 60
+
+                    +
+
+                    CAST(
+                        substr(b.start_time, 4, 2)
+                        AS INTEGER
+                    )
                 )
+
             )
+
             FROM bookings b
+
             JOIN resources r
                 ON b.resource_id = r.id
-            WHERE b.status!='Cancelled'
-            {duration_where}
-        """, (
-            self.campus_id,
-        ) if self.role == "campus administrator" else ())[0]
+
+            WHERE
+                b.status != 'Cancelled'
+
+                {duration_filter}
+            """,
+            duration_params
+        )[0]
 
         if avg_duration is None:
             avg_duration = 0
@@ -294,9 +544,9 @@ class ReportsFrame(ctk.CTkFrame):
             2
         )
 
-        # ==============================
-        # UPDATE CARDS
-        # ==============================
+        # =========================================================
+        # UPDATE SUMMARY CARDS
+        # =========================================================
 
         self.total_bookings_label.configure(
             text=str(total_bookings)
@@ -314,64 +564,101 @@ class ReportsFrame(ctk.CTkFrame):
             text=f"{avg_hours} hrs"
         )
 
-        # ==============================
+        # =========================================================
         # CAMPUS REPORT
-        # ==============================
+        # =========================================================
 
-        campuses = self.db.fetchall(f"""
+        if self.role == "campus administrator":
+
+            campus_filter = """
+                WHERE c.id=?
+            """
+
+            campus_params = (
+                self.campus_id,
+            )
+
+        else:
+
+            campus_filter = ""
+            campus_params = ()
+
+        campuses = self.db.fetchall(
+            f"""
             SELECT
+
                 c.name,
 
                 (
                     SELECT COUNT(*)
+
                     FROM bookings b
+
                     JOIN resources r
-                        ON b.resource_id=r.id
-                    WHERE r.campus_id=c.id
-                ),
+                        ON b.resource_id = r.id
+
+                    WHERE r.campus_id = c.id
+                ) AS bookings,
 
                 (
                     SELECT COUNT(*)
+
                     FROM resources r
-                    WHERE r.campus_id=c.id
-                ),
+
+                    WHERE r.campus_id = c.id
+                ) AS resources,
 
                 (
                     SELECT COUNT(*)
+
                     FROM resources r
+
                     WHERE
-                        r.campus_id=c.id
+                        r.campus_id = c.id
+
                         AND r.status='Available'
-                ),
+                ) AS available,
 
                 (
                     SELECT COUNT(*)
+
                     FROM bookings b
+
                     JOIN resources r
-                        ON b.resource_id=r.id
+                        ON b.resource_id = r.id
+
                     WHERE
-                        r.campus_id=c.id
+                        r.campus_id = c.id
+
                         AND b.status='Approved'
-                ),
+                ) AS approved,
 
                 (
                     SELECT COUNT(*)
+
                     FROM bookings b
+
                     JOIN resources r
-                        ON b.resource_id=r.id
+                        ON b.resource_id = r.id
+
                     WHERE
-                        r.campus_id=c.id
+                        r.campus_id = c.id
+
                         AND b.status='Pending'
-                )
+                ) AS pending
 
             FROM campuses c
 
-            { "WHERE c.id=?" if self.role == "campus administrator" else "" }
+            {campus_filter}
 
             ORDER BY c.name
-        """, (
-            self.campus_id,
-        ) if self.role == "campus administrator" else ())
+            """,
+            campus_params
+        )
+
+        # =========================================================
+        # INSERT TABLE DATA
+        # =========================================================
 
         for row in campuses:
 
@@ -380,3 +667,28 @@ class ReportsFrame(ctk.CTkFrame):
                 "end",
                 values=row
             )
+
+    # =========================================================
+    # DOUBLE CLICK
+    # =========================================================
+
+    def on_row_double_click(self, event):
+
+        selected = self.table.selection()
+
+        if not selected:
+            return
+
+        values = self.table.item(
+            selected[0],
+            "values"
+        )
+
+        if not values:
+            return
+
+        campus = values[0]
+
+        print(
+            f"Report selected: {campus}"
+        )

@@ -1,5 +1,7 @@
 import customtkinter as ctk
 
+from gui.theme import COLORS, FONT
+
 
 class Sidebar(ctk.CTkFrame):
 
@@ -7,8 +9,9 @@ class Sidebar(ctk.CTkFrame):
 
         super().__init__(
             master,
-            width=220,
-            corner_radius=0
+            width=250,
+            corner_radius=0,
+            fg_color=COLORS["sidebar"]
         )
 
         self.master = master
@@ -21,32 +24,108 @@ class Sidebar(ctk.CTkFrame):
 
         self.pack_propagate(False)
 
-        role = str(user[4]).strip().lower()
+        role = str(
+            user[4]
+        ).strip().lower()
 
         # =====================================================
-        # HEADER
+        # LOGO / HEADER
         # =====================================================
 
-        ctk.CTkLabel(
+        logo_frame = ctk.CTkFrame(
             self,
-            text="Smart Campus",
-            font=("Arial", 24, "bold")
-        ).pack(
+            fg_color="transparent"
+        )
+
+        logo_frame.pack(
+            fill="x",
+            padx=20,
             pady=(30, 10)
         )
 
         ctk.CTkLabel(
-            self,
-            text=user[1],
-            font=("Arial", 14)
+            logo_frame,
+            text="SC",
+            width=50,
+            height=50,
+            corner_radius=12,
+            fg_color=COLORS["primary"],
+            text_color=COLORS["white"],
+            font=(FONT, 20, "bold")
+        ).pack(
+            pady=(0, 10)
+        )
+
+        ctk.CTkLabel(
+            logo_frame,
+            text="Smart Campus",
+            text_color=COLORS["white"],
+            font=(FONT, 23, "bold")
         ).pack()
 
         ctk.CTkLabel(
-            self,
-            text=user[4],
-            font=("Arial", 12)
+            logo_frame,
+            text="Booking System",
+            text_color="#94A3B8",
+            font=(FONT, 12)
         ).pack(
-            pady=(0, 25)
+            pady=(2, 0)
+        )
+
+        # =====================================================
+        # USER INFORMATION
+        # =====================================================
+
+        user_frame = ctk.CTkFrame(
+            self,
+            fg_color=COLORS["sidebar_hover"],
+            corner_radius=12
+        )
+
+        user_frame.pack(
+            fill="x",
+            padx=15,
+            pady=(20, 20)
+        )
+
+        ctk.CTkLabel(
+            user_frame,
+            text=user[1],
+            text_color=COLORS["white"],
+            font=(FONT, 14, "bold"),
+            anchor="w"
+        ).pack(
+            fill="x",
+            padx=15,
+            pady=(12, 2)
+        )
+
+        ctk.CTkLabel(
+            user_frame,
+            text=user[4],
+            text_color="#CBD5E1",
+            font=(FONT, 11),
+            anchor="w"
+        ).pack(
+            fill="x",
+            padx=15,
+            pady=(0, 12)
+        )
+
+        # =====================================================
+        # NAVIGATION LABEL
+        # =====================================================
+
+        ctk.CTkLabel(
+            self,
+            text="MENU",
+            text_color="#64748B",
+            font=(FONT, 11, "bold"),
+            anchor="w"
+        ).pack(
+            fill="x",
+            padx=20,
+            pady=(0, 8)
         )
 
         # =====================================================
@@ -54,7 +133,7 @@ class Sidebar(ctk.CTkFrame):
         # =====================================================
 
         self.add_button(
-            "🏠 Dashboard",
+            "🏠   Dashboard",
             self.master.show_home
         )
 
@@ -65,12 +144,12 @@ class Sidebar(ctk.CTkFrame):
         if role == "lecturer":
 
             self.add_button(
-                "📅 Make Booking",
+                "📅   Make Booking",
                 self.master.show_make_booking
             )
 
             self.add_button(
-                "📖 My Bookings",
+                "📖   My Bookings",
                 self.master.show_my_bookings
             )
 
@@ -81,22 +160,22 @@ class Sidebar(ctk.CTkFrame):
         elif role == "campus administrator":
 
             self.add_button(
-                "📚 Resources",
+                "📚   Resources",
                 self.master.show_resources
             )
 
             self.add_button(
-                "📅 Bookings",
+                "📅   Bookings",
                 self.master.show_bookings
             )
 
             self.add_button(
-                "✅ Approvals",
+                "✅   Approvals",
                 self.master.show_approvals
             )
 
             self.add_button(
-                "📊 Reports",
+                "📊   Reports",
                 self.master.show_reports
             )
 
@@ -107,54 +186,76 @@ class Sidebar(ctk.CTkFrame):
         elif role == "system operator":
 
             self.add_button(
-                "🏫 Campuses",
+                "🏫   Campuses",
                 self.master.show_campuses
             )
 
             self.add_button(
-                "👥 Users",
+                "👥   Users",
                 self.master.show_users
             )
 
             self.add_button(
-                "📈 System Reports",
+                "📈   System Reports",
                 self.master.show_reports
             )
 
             self.add_button(
-                "✅ Approvals",
+                "✅   Approvals",
                 self.master.show_approvals
             )
 
         # =====================================================
-        # LOGOUT
+        # LOGOUT AREA
         # =====================================================
 
-        ctk.CTkButton(
+        logout_frame = ctk.CTkFrame(
             self,
-            text="🚪 Logout",
-            fg_color="red",
-            hover_color="#B22222",
-            command=self.master.logout
-        ).pack(
+            fg_color="transparent"
+        )
+
+        logout_frame.pack(
             side="bottom",
             fill="x",
             padx=15,
             pady=20
         )
 
+        ctk.CTkButton(
+            logout_frame,
+            text="🚪   Logout",
+            height=42,
+            corner_radius=10,
+            fg_color=COLORS["danger"],
+            hover_color=COLORS["danger_hover"],
+            text_color=COLORS["white"],
+            font=(FONT, 14, "bold"),
+            command=self.master.logout
+        ).pack(
+            fill="x"
+        )
+
     # =========================================================
-    # BUTTON CREATOR
+    # NAVIGATION BUTTON
     # =========================================================
 
     def add_button(self, text, command):
 
-        ctk.CTkButton(
+        button = ctk.CTkButton(
             self,
             text=text,
+            height=44,
+            corner_radius=10,
+            fg_color="transparent",
+            hover_color=COLORS["sidebar_hover"],
+            text_color="#CBD5E1",
+            font=(FONT, 14),
+            anchor="w",
             command=command
-        ).pack(
+        )
+
+        button.pack(
             fill="x",
             padx=15,
-            pady=5
+            pady=4
         )

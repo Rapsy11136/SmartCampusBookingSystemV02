@@ -1,19 +1,24 @@
-# Virtual Environment
-.venv/
-
-# Python Cache
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 
-# VS Code
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
 .vscode/
 
-# PyCharm
-.idea/
+# Database
+*.db
+*.sqlite
+*.sqlite3
 
-# Database (optional)
-database/*.db
+# Environment variables
+.env
 
-# Windows
+# OS
+.DS_Store
 Thumbs.db
-Desktop.ini

@@ -6,84 +6,266 @@ from services.auth_service import AuthService
 class RegisterFrame(ctk.CTkFrame):
 
     def __init__(self, master):
-        super().__init__(master)
+        super().__init__(
+            master,
+            corner_radius=0
+        )
 
         self.master = master
         self.auth = AuthService()
 
-        self.pack(fill="both", expand=True)
-
-        # =========================
-        # TITLE
-        # =========================
-
-        title = ctk.CTkLabel(
-            self,
-            text="Create Account",
-            font=("Arial", 28, "bold")
+        self.pack(
+            fill="both",
+            expand=True
         )
-        title.pack(pady=25)
 
-        # =========================
-        # CARD
-        # =========================
+        # =========================================================
+        # MAIN LAYOUT
+        # =========================================================
+
+        self.grid_columnconfigure(
+            0,
+            weight=1
+        )
+
+        self.grid_columnconfigure(
+            1,
+            weight=1
+        )
+
+        self.grid_rowconfigure(
+            0,
+            weight=1
+        )
+
+        # =========================================================
+        # LEFT BRANDING
+        # =========================================================
+
+        branding = ctk.CTkFrame(
+            self,
+            corner_radius=0
+        )
+
+        branding.grid(
+            row=0,
+            column=0,
+            sticky="nsew"
+        )
+
+        branding.grid_columnconfigure(
+            0,
+            weight=1
+        )
+
+        branding.grid_rowconfigure(
+            0,
+            weight=1
+        )
+
+        branding_content = ctk.CTkFrame(
+            branding,
+            fg_color="transparent"
+        )
+
+        branding_content.grid(
+            row=0,
+            column=0,
+            padx=50
+        )
+
+        ctk.CTkLabel(
+            branding_content,
+            text="SC",
+            font=("Arial", 42, "bold")
+        ).pack(
+            pady=(0, 20)
+        )
+
+        ctk.CTkLabel(
+            branding_content,
+            text="Smart Campus",
+            font=("Arial", 32, "bold")
+        ).pack()
+
+        ctk.CTkLabel(
+            branding_content,
+            text="Resource Booking System",
+            font=("Arial", 20)
+        ).pack(
+            pady=(5, 20)
+        )
+
+        ctk.CTkLabel(
+            branding_content,
+            text=(
+                "Create your account and gain access\n"
+                "to smart campus resource management."
+            ),
+            font=("Arial", 14),
+            justify="center"
+        ).pack()
+
+        # =========================================================
+        # RIGHT PANEL
+        # =========================================================
+
+        right_panel = ctk.CTkFrame(
+            self,
+            corner_radius=0
+        )
+
+        right_panel.grid(
+            row=0,
+            column=1,
+            sticky="nsew"
+        )
+
+        right_panel.grid_rowconfigure(
+            0,
+            weight=1
+        )
+
+        right_panel.grid_columnconfigure(
+            0,
+            weight=1
+        )
+
+        # =========================================================
+        # REGISTER CARD
+        # =========================================================
 
         card = ctk.CTkFrame(
-            self,
-            width=450,
-            height=580
+            right_panel,
+            width=470,
+            height=650,
+            corner_radius=16
         )
 
-        card.pack(pady=10)
-        card.pack_propagate(False)
+        card.grid(
+            row=0,
+            column=0,
+            padx=35,
+            pady=25
+        )
 
-        # =========================
+        card.grid_propagate(False)
+
+        # =========================================================
+        # HEADER
+        # =========================================================
+
+        ctk.CTkLabel(
+            card,
+            text="Create Account",
+            font=("Arial", 28, "bold")
+        ).pack(
+            pady=(30, 4)
+        )
+
+        ctk.CTkLabel(
+            card,
+            text="Register for the Smart Campus system",
+            font=("Arial", 13)
+        ).pack(
+            pady=(0, 20)
+        )
+
+        # =========================================================
         # FULL NAME
-        # =========================
+        # =========================================================
+
+        ctk.CTkLabel(
+            card,
+            text="Full Name",
+            font=("Arial", 12, "bold")
+        ).pack(
+            anchor="w",
+            padx=55
+        )
 
         self.fullname = ctk.CTkEntry(
             card,
-            width=340,
-            placeholder_text="Full Name"
+            width=360,
+            height=40,
+            corner_radius=8,
+            placeholder_text="Enter your full name"
         )
-        self.fullname.pack(pady=(25, 10))
 
-        # =========================
+        self.fullname.pack(
+            pady=(5, 8)
+        )
+
+        # =========================================================
         # EMAIL
-        # =========================
+        # =========================================================
+
+        ctk.CTkLabel(
+            card,
+            text="Email Address",
+            font=("Arial", 12, "bold")
+        ).pack(
+            anchor="w",
+            padx=55
+        )
 
         self.email = ctk.CTkEntry(
             card,
-            width=340,
-            placeholder_text="Email"
+            width=360,
+            height=40,
+            corner_radius=8,
+            placeholder_text="Enter your email"
         )
-        self.email.pack(pady=10)
 
-        # =========================
+        self.email.pack(
+            pady=(5, 8)
+        )
+
+        # =========================================================
         # PASSWORD
-        # =========================
+        # =========================================================
+
+        ctk.CTkLabel(
+            card,
+            text="Password",
+            font=("Arial", 12, "bold")
+        ).pack(
+            anchor="w",
+            padx=55
+        )
 
         self.password = ctk.CTkEntry(
             card,
-            width=340,
-            placeholder_text="Password",
+            width=360,
+            height=40,
+            corner_radius=8,
+            placeholder_text="Create a password",
             show="*"
         )
-        self.password.pack(pady=10)
 
-        # =========================
-        # ROLE
-        # =========================
-
-        role_label = ctk.CTkLabel(
-            card,
-            text="Select Role"
+        self.password.pack(
+            pady=(5, 8)
         )
-        role_label.pack(pady=(15, 5))
+
+        # =========================================================
+        # ROLE
+        # =========================================================
+
+        ctk.CTkLabel(
+            card,
+            text="Account Role",
+            font=("Arial", 12, "bold")
+        ).pack(
+            anchor="w",
+            padx=55,
+            pady=(5, 0)
+        )
 
         self.role = ctk.CTkOptionMenu(
             card,
-            width=340,
+            width=360,
+            height=40,
+            corner_radius=8,
             values=[
                 "Lecturer",
                 "Campus Administrator",
@@ -91,17 +273,28 @@ class RegisterFrame(ctk.CTkFrame):
             ],
             command=self.role_changed
         )
-        self.role.pack(pady=5)
 
-        # =========================
+        self.role.pack(
+            pady=(5, 8)
+        )
+
+        # =========================================================
         # CAMPUS
-        # =========================
+        # =========================================================
 
         self.campus_label = ctk.CTkLabel(
             card,
-            text="Select Campus"
+            text="Campus",
+            font=("Arial", 12, "bold")
         )
-        self.campus_label.pack(pady=(15, 5))
+
+        self.campus_label.pack(
+            anchor="w",
+            padx=55,
+            pady=(3, 0)
+        )
+
+        # Get campuses
 
         self.campuses = self.auth.get_campuses()
 
@@ -110,77 +303,103 @@ class RegisterFrame(ctk.CTkFrame):
             for campus in self.campuses
         }
 
-        campus_names = list(self.campus_map.keys())
+        campus_names = list(
+            self.campus_map.keys()
+        )
 
         if campus_names:
 
             self.campus = ctk.CTkOptionMenu(
                 card,
-                width=340,
+                width=360,
+                height=40,
+                corner_radius=8,
                 values=campus_names
             )
 
-            self.campus.pack(pady=5)
+            self.campus.pack(
+                pady=(5, 8)
+            )
 
         else:
 
             self.campus = None
 
             self.campus_label.configure(
-                text="No campuses available"
+                text="Campus: No campuses available"
             )
 
-        # =========================
+        # =========================================================
         # MESSAGE
-        # =========================
+        # =========================================================
 
         self.message = ctk.CTkLabel(
             card,
             text="",
-            text_color="red",
-            wraplength=340
+            font=("Arial", 11),
+            wraplength=360
         )
-        self.message.pack(pady=10)
 
-        # =========================
+        self.message.pack(
+            pady=(3, 3)
+        )
+
+        # =========================================================
         # REGISTER BUTTON
-        # =========================
+        # =========================================================
 
         self.register_button = ctk.CTkButton(
             card,
-            text="Register",
-            width=340,
+            text="Create Account",
+            width=360,
+            height=40,
+            corner_radius=8,
+            font=("Arial", 13, "bold"),
             command=self.register
         )
-        self.register_button.pack(pady=10)
 
-        # =========================
-        # BACK BUTTON
-        # =========================
+        self.register_button.pack(
+            pady=(5, 8)
+        )
+
+        # =========================================================
+        # BACK TO LOGIN
+        # =========================================================
 
         self.back_button = ctk.CTkButton(
             card,
             text="Back to Login",
-            width=340,
-            fg_color="gray30",
+            width=360,
+            height=36,
+            corner_radius=8,
+            fg_color="grey",
+            border_width=1,
             command=self.back_to_login
         )
+
         self.back_button.pack()
 
-        # Check initial role
-        self.role_changed(self.role.get())
+        # =========================================================
+        # INITIAL ROLE
+        # =========================================================
 
-    # ==========================================================
+        self.role_changed(
+            self.role.get()
+        )
+
+    # =========================================================
     # ROLE CHANGED
-    # ==========================================================
+    # =========================================================
 
     def role_changed(self, selected_role):
 
         if selected_role == "System Operator":
 
-            # System operators do not need a campus
             if self.campus is not None:
-                self.campus.configure(state="disabled")
+
+                self.campus.configure(
+                    state="disabled"
+                )
 
             self.campus_label.configure(
                 text="Campus: Not required"
@@ -189,23 +408,26 @@ class RegisterFrame(ctk.CTkFrame):
         else:
 
             if self.campus is not None:
-                self.campus.configure(state="normal")
+
+                self.campus.configure(
+                    state="normal"
+                )
 
             self.campus_label.configure(
-                text="Select Campus"
+                text="Campus"
             )
 
-    # ==========================================================
+    # =========================================================
     # BACK TO LOGIN
-    # ==========================================================
+    # =========================================================
 
     def back_to_login(self):
 
         self.master.show_login()
 
-    # ==========================================================
+    # =========================================================
     # REGISTER
-    # ==========================================================
+    # =========================================================
 
     def register(self):
 
@@ -214,9 +436,9 @@ class RegisterFrame(ctk.CTkFrame):
         password = self.password.get()
         role = self.role.get()
 
-        # =========================
+        # =========================================================
         # VALIDATION
-        # =========================
+        # =========================================================
 
         if not fullname:
 
@@ -224,6 +446,7 @@ class RegisterFrame(ctk.CTkFrame):
                 "Full name is required.",
                 "red"
             )
+
             return
 
         if not email:
@@ -232,6 +455,7 @@ class RegisterFrame(ctk.CTkFrame):
                 "Email is required.",
                 "red"
             )
+
             return
 
         if "@" not in email or "." not in email:
@@ -240,6 +464,7 @@ class RegisterFrame(ctk.CTkFrame):
                 "Please enter a valid email address.",
                 "red"
             )
+
             return
 
         if not password:
@@ -248,6 +473,7 @@ class RegisterFrame(ctk.CTkFrame):
                 "Password is required.",
                 "red"
             )
+
             return
 
         if len(password) < 6:
@@ -256,11 +482,12 @@ class RegisterFrame(ctk.CTkFrame):
                 "Password must be at least 6 characters.",
                 "red"
             )
+
             return
 
-        # =========================
+        # =========================================================
         # CAMPUS
-        # =========================
+        # =========================================================
 
         campus_id = None
 
@@ -272,6 +499,7 @@ class RegisterFrame(ctk.CTkFrame):
                     "No campus is available. Please add a campus first.",
                     "red"
                 )
+
                 return
 
             campus_name = self.campus.get()
@@ -282,13 +510,16 @@ class RegisterFrame(ctk.CTkFrame):
                     "Please select a campus.",
                     "red"
                 )
+
                 return
 
-            campus_id = self.campus_map[campus_name]
+            campus_id = self.campus_map[
+                campus_name
+            ]
 
-        # =========================
-        # REGISTER
-        # =========================
+        # =========================================================
+        # REGISTER USER
+        # =========================================================
 
         success, message = self.auth.register(
             fullname,
@@ -317,11 +548,15 @@ class RegisterFrame(ctk.CTkFrame):
                 "red"
             )
 
-    # ==========================================================
+    # =========================================================
     # MESSAGE
-    # ==========================================================
+    # =========================================================
 
-    def show_message(self, message, colour):
+    def show_message(
+        self,
+        message,
+        colour
+    ):
 
         self.message.configure(
             text=message,

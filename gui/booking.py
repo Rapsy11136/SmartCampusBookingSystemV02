@@ -4,6 +4,7 @@ from tkcalendar import DateEntry
 from datetime import datetime
 
 from services.booking_service import BookingService
+from gui.theme import COLORS, FONT
 
 
 # =========================================================
@@ -35,70 +36,245 @@ class BookingFrame(ctk.CTkFrame):
 
     def __init__(self, master, user):
 
-        super().__init__(master)
+        super().__init__(
+            master,
+            fg_color=COLORS["background"]
+        )
 
         self.user = user
         self.service = BookingService()
 
         # =====================================================
-        # TITLE
+        # MAIN CONTAINER
         # =====================================================
 
-        title = ctk.CTkLabel(
+        container = ctk.CTkFrame(
             self,
+            fg_color="transparent"
+        )
+
+        container.pack(
+            fill="both",
+            expand=True,
+            padx=35,
+            pady=25
+        )
+
+        # =====================================================
+        # PAGE HEADER
+        # =====================================================
+
+        header = ctk.CTkFrame(
+            container,
+            fg_color="transparent"
+        )
+
+        header.pack(
+            fill="x",
+            pady=(0, 15)
+        )
+
+        ctk.CTkLabel(
+            header,
             text="Make a Booking",
-            font=("Arial", 28, "bold")
+            text_color=COLORS["text"],
+            font=(FONT, 28, "bold"),
+            anchor="w"
+        ).pack(
+            anchor="w"
         )
 
-        title.pack(
-            pady=(12, 5)
+        ctk.CTkLabel(
+            header,
+            text="Reserve a campus resource for your lecture.",
+            text_color=COLORS["muted_text"],
+            font=(FONT, 14),
+            anchor="w"
+        ).pack(
+            anchor="w",
+            pady=(4, 0)
         )
 
         # =====================================================
-        # BOOKING RULES
+        # CONTENT AREA
         # =====================================================
 
-        rules_frame = ctk.CTkFrame(
-            self,
+        content = ctk.CTkFrame(
+            container,
+            fg_color="transparent"
+        )
+
+        content.pack(
+            fill="both",
+            expand=True
+        )
+
+        # =====================================================
+        # LEFT - BOOKING RULES
+        # =====================================================
+
+        rules_card = ctk.CTkFrame(
+            content,
+            width=300,
+            fg_color=COLORS["surface"],
+            corner_radius=15,
+            border_width=1,
+            border_color=COLORS["border"]
+        )
+
+        rules_card.pack(
+            side="left",
+            fill="y",
+            padx=(0, 15)
+        )
+
+        rules_card.pack_propagate(False)
+
+        # Rules header
+
+        ctk.CTkLabel(
+            rules_card,
+            text="📋  Booking Rules",
+            text_color=COLORS["text"],
+            font=(FONT, 19, "bold"),
+            anchor="w"
+        ).pack(
+            fill="x",
+            padx=20,
+            pady=(22, 15)
+        )
+
+        # Rules
+
+        rules = [
+            "No bookings on Saturdays or Sundays.",
+            "Bookings must be between 07:00 and 14:00.",
+            "Maximum of 2 bookings per day.",
+            "Start time must be before end time.",
+            "A resource cannot be double booked.",
+            "Booking date cannot be in the past.",
+            "A booking purpose is required."
+        ]
+
+        for rule in rules:
+
+            rule_frame = ctk.CTkFrame(
+                rules_card,
+                fg_color="transparent"
+            )
+
+            rule_frame.pack(
+                fill="x",
+                padx=20,
+                pady=5
+            )
+
+            ctk.CTkLabel(
+                rule_frame,
+                text="✓",
+                width=25,
+                text_color=COLORS["success"],
+                font=(FONT, 14, "bold"),
+                anchor="n"
+            ).pack(
+                side="left"
+            )
+
+            ctk.CTkLabel(
+                rule_frame,
+                text=rule,
+                text_color=COLORS["muted_text"],
+                font=(FONT, 12),
+                justify="left",
+                anchor="w",
+                wraplength=220
+            ).pack(
+                side="left",
+                fill="x",
+                expand=True
+            )
+
+        # Information box
+
+        info = ctk.CTkFrame(
+            rules_card,
+            fg_color="#EFF6FF",
             corner_radius=10
         )
 
-        rules_frame.pack(
+        info.pack(
             fill="x",
-            padx=35,
-            pady=(5, 10)
+            padx=20,
+            pady=(20, 10)
         )
 
         ctk.CTkLabel(
-            rules_frame,
-            text="Booking Rules",
-            font=("Arial", 18, "bold")
+            info,
+            text="💡 Tip",
+            text_color=COLORS["primary"],
+            font=(FONT, 13, "bold"),
+            anchor="w"
         ).pack(
             anchor="w",
-            padx=15,
-            pady=(8, 3)
-        )
-
-        rules_text = (
-            "• No bookings are allowed on Saturdays or Sundays.\n"
-            "• Bookings must be made between 07:00 and 14:00.\n"
-            "• A lecturer can make a maximum of 2 bookings per day.\n"
-            "• Start time must be earlier than end time.\n"
-            "• A resource cannot be booked by two people at the same time.\n"
-            "• The booking date cannot be in the past.\n"
-            "• A booking purpose is required."
+            padx=12,
+            pady=(10, 3)
         )
 
         ctk.CTkLabel(
-            rules_frame,
-            text=rules_text,
+            info,
+            text="Choose your resource and time carefully before submitting.",
+            text_color=COLORS["muted_text"],
+            font=(FONT, 11),
             justify="left",
-            anchor="w",
-            font=("Arial", 12)
+            wraplength=240
         ).pack(
             anchor="w",
-            padx=15,
-            pady=(0, 8)
+            padx=12,
+            pady=(0, 10)
+        )
+
+        # =====================================================
+        # RIGHT - BOOKING FORM
+        # =====================================================
+
+        form_card = ctk.CTkFrame(
+            content,
+            fg_color=COLORS["surface"],
+            corner_radius=15,
+            border_width=1,
+            border_color=COLORS["border"]
+        )
+
+        form_card.pack(
+            side="left",
+            fill="both",
+            expand=True
+        )
+
+        # Form title
+
+        ctk.CTkLabel(
+            form_card,
+            text="Booking Details",
+            text_color=COLORS["text"],
+            font=(FONT, 20, "bold"),
+            anchor="w"
+        ).pack(
+            anchor="w",
+            padx=25,
+            pady=(22, 3)
+        )
+
+        ctk.CTkLabel(
+            form_card,
+            text="Complete the information below.",
+            text_color=COLORS["muted_text"],
+            font=(FONT, 12),
+            anchor="w"
+        ).pack(
+            anchor="w",
+            padx=25,
+            pady=(0, 20)
         )
 
         # =====================================================
@@ -106,12 +282,13 @@ class BookingFrame(ctk.CTkFrame):
         # =====================================================
 
         form = ctk.CTkFrame(
-            self,
-            width=320
+            form_card,
+            fg_color="transparent"
         )
 
         form.pack(
-            pady=5
+            fill="x",
+            padx=25
         )
 
         # =====================================================
@@ -120,9 +297,13 @@ class BookingFrame(ctk.CTkFrame):
 
         ctk.CTkLabel(
             form,
-            text="Resource"
+            text="Resource",
+            text_color=COLORS["text"],
+            font=(FONT, 13, "bold"),
+            anchor="w"
         ).pack(
-            pady=(5, 3)
+            fill="x",
+            pady=(0, 5)
         )
 
         resources = self.service.get_resources()
@@ -143,77 +324,152 @@ class BookingFrame(ctk.CTkFrame):
                 if resource_names
                 else ["No Resources"]
             ),
-            width=300
+            width=400,
+            height=40,
+            corner_radius=8,
+            fg_color=COLORS["primary"],
+            button_color=COLORS["primary"],
+            button_hover_color=COLORS["primary_hover"],
+            dropdown_fg_color=COLORS["surface"],
+            dropdown_hover_color="#EFF6FF",
+            font=(FONT, 13)
         )
 
         self.resource_menu.pack(
-            pady=3
+            fill="x",
+            pady=(0, 15)
         )
 
         # =====================================================
-        # BOOKING DATE
+        # DATE
         # =====================================================
 
         ctk.CTkLabel(
             form,
-            text="Booking Date"
+            text="Booking Date",
+            text_color=COLORS["text"],
+            font=(FONT, 13, "bold"),
+            anchor="w"
         ).pack(
-            pady=(5, 2)
+            fill="x",
+            pady=(0, 5)
+        )
+
+        date_frame = ctk.CTkFrame(
+            form,
+            fg_color="transparent"
+        )
+
+        date_frame.pack(
+            fill="x",
+            pady=(0, 15)
         )
 
         self.date_entry = DateEntry(
-            form,
+            date_frame,
             width=18,
-            background="#1f6aa5",
+            background=COLORS["primary"],
             foreground="white",
-            borderwidth=2,
+            borderwidth=1,
             date_pattern="yyyy-mm-dd"
         )
 
         self.date_entry.pack(
-            pady=2
+            anchor="w"
         )
 
         # =====================================================
-        # START TIME
+        # TIME SECTION
         # =====================================================
 
-        ctk.CTkLabel(
+        time_frame = ctk.CTkFrame(
             form,
-            text="Start Time"
+            fg_color="transparent"
+        )
+
+        time_frame.pack(
+            fill="x",
+            pady=(0, 15)
+        )
+
+        # Start time
+
+        start_frame = ctk.CTkFrame(
+            time_frame,
+            fg_color="transparent"
+        )
+
+        start_frame.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            padx=(0, 8)
+        )
+
+        ctk.CTkLabel(
+            start_frame,
+            text="Start Time",
+            text_color=COLORS["text"],
+            font=(FONT, 13, "bold"),
+            anchor="w"
         ).pack(
-            pady=(5, 2)
+            fill="x",
+            pady=(0, 5)
         )
 
         self.start_time = ctk.CTkOptionMenu(
-            form,
+            start_frame,
             values=START_TIME_SLOTS,
-            width=300
+            height=40,
+            corner_radius=8,
+            fg_color=COLORS["primary"],
+            button_color=COLORS["primary"],
+            button_hover_color=COLORS["primary_hover"],
+            font=(FONT, 13)
         )
 
         self.start_time.pack(
-            pady=2
+            fill="x"
         )
 
-        # =====================================================
-        # END TIME
-        # =====================================================
+        # End time
+
+        end_frame = ctk.CTkFrame(
+            time_frame,
+            fg_color="transparent"
+        )
+
+        end_frame.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            padx=(8, 0)
+        )
 
         ctk.CTkLabel(
-            form,
-            text="End Time"
+            end_frame,
+            text="End Time",
+            text_color=COLORS["text"],
+            font=(FONT, 13, "bold"),
+            anchor="w"
         ).pack(
-            pady=(5, 2)
+            fill="x",
+            pady=(0, 5)
         )
 
         self.end_time = ctk.CTkOptionMenu(
-            form,
+            end_frame,
             values=END_TIME_SLOTS,
-            width=300
+            height=40,
+            corner_radius=8,
+            fg_color=COLORS["primary"],
+            button_color=COLORS["primary"],
+            button_hover_color=COLORS["primary_hover"],
+            font=(FONT, 13)
         )
 
         self.end_time.pack(
-            pady=2
+            fill="x"
         )
 
         # =====================================================
@@ -222,19 +478,29 @@ class BookingFrame(ctk.CTkFrame):
 
         ctk.CTkLabel(
             form,
-            text="Purpose"
+            text="Purpose",
+            text_color=COLORS["text"],
+            font=(FONT, 13, "bold"),
+            anchor="w"
         ).pack(
-            pady=(5, 2)
+            fill="x",
+            pady=(0, 5)
         )
 
         self.purpose = ctk.CTkTextbox(
             form,
-            width=300,
-            height=65
+            height=85,
+            corner_radius=8,
+            border_width=1,
+            border_color=COLORS["input_border"],
+            fg_color=COLORS["input"],
+            text_color=COLORS["text"],
+            font=(FONT, 13)
         )
 
         self.purpose.pack(
-            pady=2
+            fill="x",
+            pady=(0, 20)
         )
 
         # =====================================================
@@ -243,14 +509,19 @@ class BookingFrame(ctk.CTkFrame):
 
         self.submit_button = ctk.CTkButton(
             form,
-            text="Submit Booking",
-            width=300,
-            height=38,
+            text="✓  Submit Booking",
+            height=45,
+            corner_radius=10,
+            fg_color=COLORS["primary"],
+            hover_color=COLORS["primary_hover"],
+            text_color=COLORS["white"],
+            font=(FONT, 14, "bold"),
             command=self.submit_booking
         )
 
         self.submit_button.pack(
-            pady=(10, 10)
+            fill="x",
+            pady=(0, 20)
         )
 
     # =========================================================
